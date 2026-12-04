@@ -2,10 +2,7 @@
 'use strict'
 
 const { describe, it, after } = require('node:test')
-const Assert = require('node:assert')
-
-const Code = require('@hapi/code')
-const expect = Code.expect
+const Assert = require('node:assert/strict')
 
 const PluginValidator = require('seneca-plugin-validator')
 const Seneca = require('seneca')
@@ -27,28 +24,19 @@ describe('cache', function () {
   it('errors', async () => {
     await seneca.post('role:cache,cmd:set,key:e0,val:0')
 
-    try {
-      await seneca.post('role:cache,cmd:incr,key:e0,incr:a')
-      Code.fail()
-    } catch (e) {
-      expect(e.code).equals('op_failed_nan')
-    }
+    await Assert.rejects(seneca.post('role:cache,cmd:incr,key:e0,incr:a'), {
+      code: 'op_failed_nan',
+    })
 
-    try {
-      await seneca.post('role:cache,cmd:decr,key:e0,incr:a')
-      Code.fail()
-    } catch (e) {
-      expect(e.code).equals('op_failed_nan')
-    }
+    await Assert.rejects(seneca.post('role:cache,cmd:decr,key:e0,incr:a'), {
+      code: 'op_failed_nan',
+    })
 
     await seneca.post('role:cache,cmd:set,key:e1,val:a')
 
-    try {
-      await seneca.post('role:cache,cmd:incr,key:e1', { val: 2 })
-      Code.fail()
-    } catch (e) {
-      expect(e.code).equals('op_failed_nan')
-    }
+    await Assert.rejects(seneca.post('role:cache,cmd:incr,key:e1', { val: 2 }), {
+      code: 'op_failed_nan',
+    })
   })
 
   it('set', function (t, fin) {
@@ -97,12 +85,12 @@ describe('cache', function () {
 
   it('keys', async () => {
     var out = await seneca.post({ role: 'lrucache', cmd: 'keys' })
-    expect(out.keys.sort()).equal(['e0', 'e1', 'x', 'y'])
+    Assert.deepEqual(out.keys.sort(), ['e0', 'e1', 'x', 'y'])
   })
 
   it('values', async () => {
     var out = await seneca.post({ role: 'lrucache', cmd: 'values' })
-    expect(out.values.sort()).equal([0, '10', 20, 'a'])
+    Assert.deepEqual(out.values.sort(), [0, '10', 20, 'a'])
   })
 
   it('reset', function (t, fin) {
@@ -122,8 +110,8 @@ describe('options', function () {
     const si = Seneca({ legacy: false }).test().quiet().use(Plugin)
     await si.ready()
     const lru = await si.post('role:cache,get:native')
-    expect(lru.max).equal(9999)
-    expect(lru.maxAge).equal(1000 * 60 * 60)
+    Assert.equal(lru.max, 9999)
+    Assert.equal(lru.maxAge, 1000 * 60 * 60)
     await si.close()
   })
 
@@ -137,9 +125,9 @@ describe('options', function () {
     await si.ready()
 
     const lru = await si.post('role:cache,get:native')
-    expect(lru.max).equal(2)
-    expect(lru.allowStale).equal(true)
-    expect(lru.maxAge).equal(1000 * 60 * 60)
+    Assert.equal(lru.max, 2)
+    Assert.equal(lru.allowStale, true)
+    Assert.equal(lru.maxAge, 1000 * 60 * 60)
 
     await si.post('role:cache,cmd:set,key:k0,val:a')
     await si.post('role:cache,cmd:set,key:k1,val:b')
@@ -147,7 +135,7 @@ describe('options', function () {
 
     // max is 2, so the least recently used key is evicted.
     const out = await si.post('role:lrucache,cmd:keys')
-    expect(out.keys.sort()).equal(['k1', 'k2'])
+    Assert.deepEqual(out.keys.sort(), ['k1', 'k2'])
 
     await si.close()
   })
