@@ -24,3 +24,11 @@ history.
   `use('promisify')` are removed: Seneca 4 has promises built in.
 * `package-lock.json`, `.travis.yml`, the coveralls script and the
   committed coverage report are removed. `CHANGES.md` is published.
+* The tests use `node:assert/strict` instead of `@hapi/code` and the
+  loose `node:assert`, and the micro-cache test mocks `setTimeout` and
+  `Date` with `mock.timers` of `node:test` instead of
+  `@sinonjs/fake-timers`. Both packages are removed. The 13 tests are
+  the same. The pins that the micro-cache parses from strings are
+  expected as objects with a null prototype, as the code makes them;
+  `@hapi/code` did not compare prototypes. The repository has an
+  `.nvmrc` that selects Node.js 24.

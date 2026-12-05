@@ -35,10 +35,8 @@
     "lru-cache": "~6.0.0"
   },
   "devDependencies": {
-    "@hapi/code": "^9.0.3",
     "@seneca/cache-test": "^3.0.0",
     "@seneca/doc": "^9.0.0",
-    "@sinonjs/fake-timers": "^6.0.1",
     "prettier": "^2.0.5",
     "seneca": "^4.0.0",
     "seneca-plugin-validator": "^0.7.0"

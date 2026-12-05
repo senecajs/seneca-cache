@@ -1,11 +1,8 @@
 /* Copyright (c) 2012-2026 Richard Rodger, Seamus D'Arcy, and other contributors, MIT License */
 'use strict'
 
-const { describe, it } = require('node:test')
-
-const FakeTimers = require('@sinonjs/fake-timers')
-const Code = require('@hapi/code')
-const expect = Code.expect
+const { describe, it, mock } = require('node:test')
+const assert = require('node:assert/strict')
 
 const Micro = require('../lib/micro')
 const Seneca = require('seneca')
@@ -13,7 +10,8 @@ const Plugin = require('..')
 
 describe('micro', function () {
   it('happy', async () => {
-    const clock = FakeTimers.install()
+    // Mock setTimeout and Date, with the clock starting at 0.
+    mock.timers.enable({ apis: ['setTimeout', 'Date'] })
 
     return new Promise((r, j) => {
       var log = []
@@ -29,29 +27,29 @@ describe('micro', function () {
         function cb0(...res) {
           log.push('ar' + Date.now())
           //console.log('m0 res 1', res, m0)
-          expect(res).equal([0, 1, 2, 3])
-          expect(m0).contains({
+          assert.deepEqual(res, [0, 1, 2, 3])
+          assert.partialDeepStrictEqual(m0, {
             _expiry: 20,
-            _res: [0, 1, 2, 3],
             _running: false,
           })
+          assert.deepEqual(m0._res, [0, 1, 2, 3])
           // cb1,cb2 waiting
-          expect(m0._que.map((f) => f.name).join(',')).equals('cb1,cb2')
+          assert.equal(m0._que.map((f) => f.name).join(','), 'cb1,cb2')
         }
       )
 
       //console.log('m0 A', m0)
-      expect(m0).contains({
+      assert.partialDeepStrictEqual(m0, {
         _expiry: 20,
         _res: null,
         _running: true, // a0 running
       })
 
       // cb0 still waiting
-      expect(m0._que.map((f) => f.name).join(',')).equals('cb0')
+      assert.equal(m0._que.map((f) => f.name).join(','), 'cb0')
 
       setTimeout(() => {
-        expect(m0).contains({
+        assert.partialDeepStrictEqual(m0, {
           _expiry: 20,
           _res: null,
           _running: true, // a0 still running
@@ -62,32 +60,32 @@ describe('micro', function () {
         function a1(cb) {
           // should not be called
           log.push('b')
-          Code.fail()
+          assert.fail()
         },
         function cb1(...res) {
           log.push('br' + Date.now())
-          expect(Date.now()).equal(20) // called immediately after cb0
+          assert.equal(Date.now(), 20) // called immediately after cb0
           //console.log('m0 res cb1', res, m0)
-          expect(res).equal([0, 1, 2, 3])
-          expect(m0).contains({
+          assert.deepEqual(res, [0, 1, 2, 3])
+          assert.partialDeepStrictEqual(m0, {
             _expiry: 20,
-            _res: [0, 1, 2, 3],
             _running: false, // false as can only be called after running complete
           })
+          assert.deepEqual(m0._res, [0, 1, 2, 3])
           // cb2 next
-          expect(m0._que.map((f) => f.name).join(',')).equals('cb2')
+          assert.equal(m0._que.map((f) => f.name).join(','), 'cb2')
         }
       )
 
       //console.log('m0 B', m0)
-      expect(m0).contains({
+      assert.partialDeepStrictEqual(m0, {
         _expiry: 20,
         _res: null,
         _running: true, // a0 running
       })
 
       // cb0 still waiting, cb1 now also waiting
-      expect(m0._que.map((f) => f.name).join(',')).equals('cb0,cb1')
+      assert.equal(m0._que.map((f) => f.name).join(','), 'cb0,cb1')
 
       // within wait period of first call
       setTimeout(() => {
@@ -95,18 +93,18 @@ describe('micro', function () {
           function a2(cb) {
             // should not be called
             log.push('c')
-            Code.fail()
+            assert.fail()
           },
           function cb2(...res) {
             log.push('cr' + Date.now())
             // console.log('m0 res cb2', res, m0)
-            expect(res).equal([0, 1, 2, 3])
-            expect(m0).contains({
+            assert.deepEqual(res, [0, 1, 2, 3])
+            assert.partialDeepStrictEqual(m0, {
               _expiry: 20,
-              _res: [0, 1, 2, 3],
               _running: false, // false as can only be called after running complete
             })
-            expect(m0._que.map((f) => f.name).join(',')).equals('')
+            assert.deepEqual(m0._res, [0, 1, 2, 3])
+            assert.equal(m0._que.map((f) => f.name).join(','), '')
           }
         )
       }, 10)
@@ -117,18 +115,18 @@ describe('micro', function () {
           function a3(cb) {
             // should not be called
             log.push('d')
-            Code.fail()
+            assert.fail()
           },
           function cb3(...res) {
             log.push('dr' + Date.now())
             // console.log('m0 res cb2', res, m0)
-            expect(res).equal([0, 1, 2, 3])
-            expect(m0).contains({
+            assert.deepEqual(res, [0, 1, 2, 3])
+            assert.partialDeepStrictEqual(m0, {
               _expiry: 20,
-              _res: [0, 1, 2, 3],
               _running: false, // false as can only be called after running complete
             })
-            expect(m0._que.map((f) => f.name).join(',')).equals('')
+            assert.deepEqual(m0._res, [0, 1, 2, 3])
+            assert.equal(m0._que.map((f) => f.name).join(','), '')
           }
         )
       }, 30)
@@ -144,13 +142,13 @@ describe('micro', function () {
           function cb4(...res) {
             log.push('er' + Date.now())
             // console.log('m0 res cb2', res, m0)
-            expect(res).equal([4, 5, 6, 7])
-            expect(m0).contains({
+            assert.deepEqual(res, [4, 5, 6, 7])
+            assert.partialDeepStrictEqual(m0, {
               _expiry: 20,
-              _res: [4, 5, 6, 7],
               _running: false, // false as can only be called after running complete
             })
-            expect(m0._que.map((f) => f.name).join(',')).equals('cb5')
+            assert.deepEqual(m0._res, [4, 5, 6, 7])
+            assert.equal(m0._que.map((f) => f.name).join(','), 'cb5')
           }
         )
 
@@ -158,18 +156,18 @@ describe('micro', function () {
           function a5(cb) {
             // should not be called
             log.push('f')
-            Code.fail()
+            assert.fail()
           },
           function cb5(...res) {
             log.push('fr' + Date.now())
-            expect(res).equal([4, 5, 6, 7])
-            expect(m0).contains({
+            assert.deepEqual(res, [4, 5, 6, 7])
+            assert.partialDeepStrictEqual(m0, {
               _expiry: 20,
-              _res: [4, 5, 6, 7],
               _running: false, // false as can only be called after running complete
             })
+            assert.deepEqual(m0._res, [4, 5, 6, 7])
             // cb2 next
-            expect(m0._que.map((f) => f.name).join(',')).equals('')
+            assert.equal(m0._que.map((f) => f.name).join(','), '')
           }
         )
       }, 50)
@@ -184,13 +182,13 @@ describe('micro', function () {
           },
           function cb6(...res) {
             log.push('gr' + Date.now())
-            expect(res).equal([])
-            expect(m0).contains({
+            assert.deepEqual(res, [])
+            assert.partialDeepStrictEqual(m0, {
               _expiry: 20,
-              _res: [],
               _running: false, // false as can only be called after running complete
             })
-            expect(m0._que.map((f) => f.name).join(',')).equals('cb7')
+            assert.deepEqual(m0._res, [])
+            assert.equal(m0._que.map((f) => f.name).join(','), 'cb7')
           }
         )
 
@@ -198,17 +196,17 @@ describe('micro', function () {
           function a7(cb) {
             // should not be called
             log.push('h')
-            Code.fail()
+            assert.fail()
           },
           function cb7(...res) {
             log.push('hr' + Date.now())
-            expect(res).equal([])
-            expect(m0).contains({
+            assert.deepEqual(res, [])
+            assert.partialDeepStrictEqual(m0, {
               _expiry: 20,
-              _res: [],
               _running: false, // false as can only be called after running complete
             })
-            expect(m0._que.map((f) => f.name).join(',')).equals('')
+            assert.deepEqual(m0._res, [])
+            assert.equal(m0._que.map((f) => f.name).join(','), '')
           }
         )
       }, 90)
@@ -223,13 +221,13 @@ describe('micro', function () {
           },
           function cb8(...res) {
             log.push('ir' + Date.now())
-            expect(res).equal([null, null])
-            expect(m0).contains({
+            assert.deepEqual(res, [null, null])
+            assert.partialDeepStrictEqual(m0, {
               _expiry: 20,
-              _res: [null, null],
               _running: false, // false as can only be called after running complete
             })
-            expect(m0._que.map((f) => f.name).join(',')).equals('cb9')
+            assert.deepEqual(m0._res, [null, null])
+            assert.equal(m0._que.map((f) => f.name).join(','), 'cb9')
           }
         )
 
@@ -237,35 +235,40 @@ describe('micro', function () {
           function a9(cb) {
             // should not be called
             log.push('j')
-            Code.fail()
+            assert.fail()
           },
           function cb9(...res) {
             log.push('ij' + Date.now())
-            expect(res).equal([null, null])
-            expect(m0).contains({
+            assert.deepEqual(res, [null, null])
+            assert.partialDeepStrictEqual(m0, {
               _expiry: 20,
-              _res: [null, null],
               _running: false, // false as can only be called after running complete
             })
-            expect(m0._que.map((f) => f.name).join(',')).equals('')
+            assert.deepEqual(m0._res, [null, null])
+            assert.equal(m0._que.map((f) => f.name).join(','), '')
           }
         )
       }, 130)
 
-      for (var t = 0; t < 999; t++) {
-        clock.nextAsync()
-      }
-
       setTimeout(() => {
-        expect(log.join(',')).equal(
+        assert.equal(log.join(','),
           'a,ar20,br20,cr20,dr30,e,er70,fr70,g,gr110,hr110,i,ir150,ij150'
         )
 
-        expect(m0.stats()).equal({ hit: 6, miss: 4, live: 1 })
+        assert.deepEqual(m0.stats(), { hit: 6, miss: 4, live: 1 })
 
         r()
-        clock.uninstall()
       }, 999)
+
+      // Run the timers in order, one millisecond at a time, so that
+      // Date.now() in each callback is the time the timer was due.
+      try {
+        for (var t = 0; t < 999; t++) {
+          mock.timers.tick(1)
+        }
+      } finally {
+        mock.timers.reset()
+      }
     })
   })
 
@@ -285,50 +288,51 @@ describe('micro', function () {
       pins: 'ignored',
       expiry: 10,
     })
-    expect(m0.pins).equal([{ a: 1 }])
+    // Pins given as strings are parsed into objects with a null prototype.
+    assert.deepEqual(m0.pins, [nullproto({ a: 1 })])
 
     // The micro-cache wraps the original action, which becomes its prior.
     var wrapdef = si.find('a:1')
-    expect(wrapdef.id).not.equal(a1def.id)
-    expect(wrapdef.priorpath).equals(a1def.id + ';')
+    assert.notEqual(wrapdef.id, a1def.id)
+    assert.equal(wrapdef.priorpath, a1def.id + ';')
 
     var a1o0 = await si.post('a:1')
     //console.log(a1o0)
-    expect(a1o0).contains({ a: 1, c: 0 })
+    assert.partialDeepStrictEqual(a1o0, { a: 1, c: 0 })
 
     var a1o1 = await si.post('a:1')
     //console.log('AAA',a1o1)
-    expect(a1o1).contains({ a: 1, c: 0 })
-    expect(a1o1.mc$).string()
+    assert.partialDeepStrictEqual(a1o1, { a: 1, c: 0 })
+    assert.equal(typeof a1o1.mc$, 'string')
 
     setTimeout(async () => {
       var a1o2 = await si.post('a:1')
       // console.log(a1o1)
-      expect(a1o2).contains({ a: 1, c: 1 }) // did not cache
-      expect(a1o2.d - a1o1.d).above(20)
+      assert.partialDeepStrictEqual(a1o2, { a: 1, c: 1 }) // did not cache
+      assert.ok(a1o2.d - a1o1.d > 20)
     }, 30)
 
     var m1 = await si.post('role:cache,cmd:micro', {
       pins: 'b:1;c:2',
     })
-    expect(m1.pins).equal([{ b: 1 }, { c: 2 }])
+    assert.deepEqual(m1.pins, [nullproto({ b: 1 }), nullproto({ c: 2 })])
 
     var m2 = await si.post('role:cache,cmd:micro', {
       pin: [{ d: 1 }, { e: 2 }],
     })
-    expect(m2.pins).equal([{ d: 1 }, { e: 2 }])
+    assert.deepEqual(m2.pins, [{ d: 1 }, { e: 2 }])
 
     var m3 = await si.post('role:cache,cmd:micro', {
       pins: { f: 2 },
     })
-    expect(m3.pins).equal([{ f: 2 }])
+    assert.deepEqual(m3.pins, [{ f: 2 }])
 
     return new Promise((r) =>
       setTimeout(async () => {
         var stats = await si.post('role:cache,cmd:micro,get:stats')
 
         // console.log(stats)
-        expect(stats[0]).equal({
+        assert.deepEqual(stats[0], {
           pin: 'a:1',
           hit: 1,
           miss: 2,
@@ -347,4 +351,8 @@ describe('micro', function () {
 
 function make_seneca() {
   return Seneca({ legacy: false }).test().use(Plugin)
+}
+
+function nullproto(obj) {
+  return Object.assign(Object.create(null), obj)
 }

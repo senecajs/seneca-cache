@@ -222,9 +222,14 @@ testing, or new features please get in touch.
 
 ### Running tests
 
+The tests run on the Node.js test runner (`node:test`) with
+`node:assert/strict`, on Node.js 24 or later (`.nvmrc` selects 24), with
+a coverage threshold of 100% of lines and branches:
+
 ```
 npm run test
 ```
+
 ## Background
 
 Implements the Common Cache API for Seneca.
