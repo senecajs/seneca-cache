@@ -251,7 +251,8 @@ describe('micro', function () {
       }, 130)
 
       setTimeout(() => {
-        assert.equal(log.join(','),
+        assert.equal(
+          log.join(','),
           'a,ar20,br20,cr20,dr30,e,er70,fr70,g,gr110,hr110,i,ir150,ij150'
         )
 

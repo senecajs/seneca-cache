@@ -6,7 +6,7 @@
 [![npm version](https://img.shields.io/npm/v/@seneca/cache.svg)](https://npmjs.com/package/@seneca/cache)
 [![build](https://github.com/senecajs/seneca-cache/actions/workflows/build.yml/badge.svg)](https://github.com/senecajs/seneca-cache/actions/workflows/build.yml)
 [![Known Vulnerabilities](https://snyk.io/test/github/senecajs/seneca-cache/badge.svg)](https://snyk.io/test/github/senecajs/seneca-cache)
-[![Coverage Status](https://coveralls.io/repos/github/senecajs/seneca-cache/badge.svg?branch=master)](https://coveralls.io/github/senecajs/seneca-cache?branch=master)
+[![Coverage Status](https://coveralls.io/repos/github/senecajs/seneca-cache/badge.svg?branch=main)](https://coveralls.io/github/senecajs/seneca-cache?branch=main)
 [![DeepScan grade](https://deepscan.io/api/teams/5016/projects/12815/branches/203961/badge/grade.svg)](https://deepscan.io/dashboard#view=project&tid=5016&pid=12815&bid=203961)
 
 | ![Voxgig](https://www.voxgig.com/res/img/vgt01r.png) | This open source module is sponsored and supported by [Voxgig](https://www.voxgig.com). |
@@ -36,7 +36,6 @@ seneca.ready(function(err) {
   });
 });
 ```
-<!--START:options-->
 
 ## Quick Example
 
@@ -67,12 +66,18 @@ If you're using this module and need help, you can:
 
 ## API
 
-### Options
+<!--START:options-->
+
+
+## Options
 
 * `micro.expiry` : number <i><small>11111</small></i>
 * `lrucache.max` : number <i><small>9999</small></i>
 * `lrucache.maxAge` : number <i><small>3600000</small></i>
-* `lrucache.length` : function <i><small>n => n.length</small></i>
+* `lrucache.length` : function
+
+
+<!--END:options-->
 
 Set plugin options when loading with:
 ```
@@ -82,11 +87,10 @@ seneca.use('@seneca/cache', { name: value, ... })
 <small>Note: <code>foo.bar</code> in the list above means 
 <code>{ foo: { bar: ... } }</code></small> 
 
-<!--END:options-->
-
 <!--START:action-list-->
 
-### Action Patterns
+
+## Action Patterns
 
 * [role:cache,cmd:add](#-rolecachecmdadd-)
 * [role:cache,cmd:clear](#-rolecachecmdclear-)
@@ -104,87 +108,120 @@ seneca.use('@seneca/cache', { name: value, ... })
 * [role:lrucache,cmd:reset](#-rolelrucachecmdreset-)
 * [role:lrucache,cmd:values](#-rolelrucachecmdvalues-)
 
+
 <!--END:action-list-->
 
 <!--START:action-desc-->
 
-### Action Descriptions
+
+## Action Descriptions
 
 ### &laquo; `role:cache,cmd:add` &raquo;
 
 No description provided.
+
+
 
 ----------
 ### &laquo; `role:cache,cmd:clear` &raquo;
 
 No description provided.
 
+
+
 ----------
 ### &laquo; `role:cache,cmd:decr` &raquo;
 
 No description provided.
+
+
 
 ----------
 ### &laquo; `role:cache,cmd:delete` &raquo;
 
 No description provided.
 
+
+
 ----------
 ### &laquo; `role:cache,cmd:get` &raquo;
 
 No description provided.
+
+
 
 ----------
 ### &laquo; `role:cache,cmd:incr` &raquo;
 
 No description provided.
 
+
+
 ----------
 ### &laquo; `role:cache,cmd:micro` &raquo;
 
 No description provided.
+
+
 
 ----------
 ### &laquo; `role:cache,cmd:micro,get:stats` &raquo;
 
 No description provided.
 
+
+
 ----------
 ### &laquo; `role:cache,cmd:set` &raquo;
 
 No description provided.
+
+
 
 ----------
 ### &laquo; `role:cache,get:native` &raquo;
 
 No description provided.
 
+
+
 ----------
 ### &laquo; `role:lrucache,cmd:has` &raquo;
 
 No description provided.
+
+
 
 ----------
 ### &laquo; `role:lrucache,cmd:keys` &raquo;
 
 No description provided.
 
+
+
 ----------
 ### &laquo; `role:lrucache,cmd:peek` &raquo;
 
 No description provided.
+
+
 
 ----------
 ### &laquo; `role:lrucache,cmd:reset` &raquo;
 
 No description provided.
 
+
+
 ----------
 ### &laquo; `role:lrucache,cmd:values` &raquo;
 
 No description provided.
 
+
+
 ----------
+
 
 <!--END:action-desc-->
 

@@ -34,9 +34,12 @@ describe('cache', function () {
 
     await seneca.post('role:cache,cmd:set,key:e1,val:a')
 
-    await Assert.rejects(seneca.post('role:cache,cmd:incr,key:e1', { val: 2 }), {
-      code: 'op_failed_nan',
-    })
+    await Assert.rejects(
+      seneca.post('role:cache,cmd:incr,key:e1', { val: 2 }),
+      {
+        code: 'op_failed_nan',
+      }
+    )
   })
 
   it('set', function (t, fin) {
